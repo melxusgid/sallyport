@@ -179,7 +179,12 @@ def browser_start(req: BrowserStartRequest):
             session_id=_session_id,
         )
 
-    cdp_url = engine.start(channel=req.channel, port=req.port, persona=req.persona)
+    cdp_url = ""
+    try:
+        cdp_url = engine.start(channel=req.channel, port=req.port, persona=req.persona)
+    except Exception as e:
+        # Surface the real failure (docker spawn, CDP connect) instead of a bare 500.
+        raise HTTPException(status_code=500, detail=f"Engine start failed: {e}")
     return BrowserStartResponse(
         status="ok",
         cdp_url=cdp_url,
